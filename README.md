@@ -1,4 +1,4 @@
-# Automation Command Hub (PWA)
+# Daily AI News (PWA)
 
 A clean, banner-free, mobile-first Progressive Web App for daily AI news, automation/testing skills, and a curated **To Do** video learning queue — backed by your own Google Sheet via a token-protected Google Apps Script API.
 
