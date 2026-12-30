@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070914" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Command Hub" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<title>Automation Command Hub</title>
+<style>
+  :root {
+    --bg: #070914;
+    --bg-grad-1: rgba(99, 102, 241, 0.16);
+    --bg-grad-2: rgba(6, 182, 212, 0.12);
+    --surface: rgba(18, 23, 44, 0.78);
+    --surface-solid: #12172c;
+    --surface-hover: rgba(28, 35, 64, 0.88);
+    --surface-elevated: rgba(25, 31, 58, 0.96);
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f3f6ff;
+    --text-soft: #cbd5f5;
+    --muted: #8f9bc2;
+    --accent: #6366f1;
+    --accent2: #06b6d4;
+    --accent-todo: #f59e0b;
+    --success: #10b981;
+    --danger: #f43f5e;
+    --video: #ef4444;
+    --chip-bg: rgba(255, 255, 255, 0.06);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg-grad-1: rgba(99, 102, 241, 0.10);
+    --bg-grad-2: rgba(6, 182, 212, 0.10);
+    --surface: rgba(255, 255, 255, 0.90);
+    --surface-solid: #ffffff;
+    --surface-hover: #f8faff;
+    --surface-elevated: #ffffff;
+    --border: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --text: #0f172a;
+    --text-soft: #334155;
+    --muted: #64748b;
+    --chip-bg: rgba(15, 23, 42, 0.05);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 520px at 8% -10%, var(--bg-grad-1), transparent 60%),
+      radial-gradient(760px 480px at 95% 0%, var(--bg-grad-2), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  body {
+    padding-bottom: calc(28px + var(--safe-bottom));
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: calc(14px + var(--safe-top)) 16px 24px;
+  }
+
+  /* Sticky Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin: -4px -4px 18px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    color: #fff;
+  }
+
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Desktop Nav Tabs */
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--chip-bg); }
+  .nav-tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  }
+  .nav-tab.active[data-view="automation"] {
+    background: linear-gradient(135deg, #0891b2, var(--accent2));
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+  }
+  .nav-tab.active[data-view="todo"] {
+    background: linear-gradient(135deg, #d97706, var(--accent-todo));
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  }
+
+  .tab-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: inherit;
+    min-width: 18px;
+    text-align: center;
+  }
+  .nav-tab:not(.active) .tab-badge {
+    background: var(--chip-bg);
+    color: var(--text-soft);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
+
+  .btn-todo {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+  }
+  .btn-todo:hover { filter: brightness(1.06); border-color: transparent; }
+
+  .btn-success {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #34d399;
+  }
+  [data-theme="light"] .btn-success { color: #059669; }
+  .btn-success:hover { background: rgba(16, 185, 129, 0.24); }
+
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Sync status pill */
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin: -6px 2px 14px;
+    min-height: 20px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-dot.syncing { background: var(--accent-todo); animation: pulse 1s ease-in-out infinite; }
+  .status-dot.error { background: var(--danger); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* Views */
+  .view { display: none; animation: fadeIn 0.18s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* KPI strip on Hub */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; }
+  .stat-foot { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Hub Action Banner */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 12px;
+    flex-wrap: wrap;
+  }
+  .section-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .section-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Hub Task Cards Grid */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .task-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    box-shadow: var(--shadow);
+  }
+  .task-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--card-accent, var(--accent));
+  }
+  .task-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .task-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .task-emoji {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+  }
+  [data-theme="light"] .pill { color: #059669; }
+  .pill.amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.30);
+  }
+  [data-theme="light"] .pill.amber { color: #b45309; }
+  .pill.muted {
+    background: var(--chip-bg);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+  .pill.indigo {
+    background: rgba(99, 102, 241, 0.16);
+    color: #a5b4fc;
+    border-color: rgba(99, 102, 241, 0.30);
+  }
+  [data-theme="light"] .pill.indigo { color: #4f46e5; }
+  .pill.video {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.28);
+  }
+  [data-theme="light"] .pill.video { color: #dc2626; }
+  .pill.cyan {
+    background: rgba(6, 182, 212, 0.14);
+    color: #67e8f9;
+    border-color: rgba(6, 182, 212, 0.28);
+  }
+  [data-theme="light"] .pill.cyan { color: #0e7490; }
+  .pill.high {
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+    border-color: rgba(244, 63, 94, 0.30);
+  }
+  [data-theme="light"] .pill.high { color: #be123c; }
+
+  .task-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .task-desc { font-size: 13px; color: var(--muted); }
+  .task-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .task-open { color: var(--text); font-weight: 600; }
+
+  .task-card.add-card {
+    border-style: dashed;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 175px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .task-card.add-card::before { display: none; }
+  .task-card.add-card:hover { background: var(--chip-bg); }
+
+  /* Feed & To Do Toolbar */
+  .view-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .view-hero h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  .view-hero .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .progress-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #10b981);
+    transition: width 0.35s ease;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .search-input, .select-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .search-input { padding-left: 36px; padding-right: 34px; }
+  .search-input:focus, .select-input:focus { border-color: var(--accent); }
+  .search-ico {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: var(--chip-bg);
+    color: var(--muted);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .search-clear.show { display: inline-flex; }
+  .select-wrap { flex: 0 0 auto; min-width: 170px; }
+
+  .chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0 10px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--text-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip.todo-active {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+  }
+  .chip-count {
+    font-size: 11px;
+    opacity: 0.78;
+    font-weight: 700;
+  }
+
+  /* Article / Run Grouping */
+  .date-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 18px 2px 10px;
+  }
+
+  .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 12px;
+  }
+
+  .news-card, .todo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.2s ease;
+  }
+  .news-card:hover, .todo-card:hover { border-color: var(--border-strong); }
+  .news-card.is-read, .todo-card.is-done { opacity: 0.68; }
+  .todo-card.is-done .item-title { text-decoration: line-through; text-decoration-color: var(--muted); }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta-date { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  .item-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .item-brief {
+    font-size: 13.5px;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+  .item-why {
+    font-size: 12.5px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.09);
+    border-left: 3px solid var(--accent);
+    color: var(--text-soft);
+  }
+  [data-view-active="automation"] .item-why {
+    background: rgba(6, 182, 212, 0.09);
+    border-left-color: var(--accent2);
+  }
+  .item-why strong { color: var(--text); }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: #93c5fd;
+    transition: all 0.14s ease;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .link-pill { color: #2563eb; }
+  .link-pill:hover { border-color: var(--accent2); background: rgba(6, 182, 212, 0.10); }
+
+  .watch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    transition: all 0.15s ease;
+  }
+  [data-theme="light"] .watch-btn { color: #b91c1c; background: rgba(239, 68, 68, 0.09); }
+  .watch-btn:hover { background: rgba(239, 68, 68, 0.24); }
+  .watch-btn.alt {
+    border-color: var(--border);
+    background: var(--chip-bg);
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .action-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Collapsible Drawer */
+  .drawer-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-top: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .drawer-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+  .drawer-body { margin-top: 12px; display: none; }
+  .drawer-body.open { display: block; }
+
+  .load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 18px 0 4px;
+  }
+
+  /* Empty State */
+  .empty {
+    text-align: center;
+    padding: 44px 18px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+  .empty .emoji { font-size: 38px; margin-bottom: 8px; }
+  .empty h3 { margin: 0 0 4px; color: var(--text); font-size: 17px; }
+  .empty p { margin: 0; font-size: 13.5px; }
+
+  /* Skeleton Loading */
+  .skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .skel {
+    height: 150px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, var(--chip-bg) 25%, rgba(255,255,255,0.09) 50%, var(--chip-bg) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Mobile Bottom Navigation */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: var(--surface-elevated);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(8px + var(--safe-bottom));
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .mnav-btn {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mnav-btn .mico { font-size: 18px; line-height: 1.1; }
+  .mnav-btn.active { color: var(--text); background: var(--chip-bg); }
+  .mnav-btn.active[data-view="news"] { color: #818cf8; }
+  .mnav-btn.active[data-view="automation"] { color: #22d3ee; }
+  .mnav-btn.active[data-view="todo"] { color: #fbbf24; }
+  .mnav-badge {
+    position: absolute;
+    top: 2px;
+    right: 14%;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    min-width: 16px;
+    text-align: center;
+  }
+  .mnav-btn[data-view="automation"] .mnav-badge { background: #0891b2; }
+  .mnav-btn[data-view="todo"] .mnav-badge { background: #d97706; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + var(--safe-bottom));
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+    width: min(92vw, 420px);
+  }
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: #111827;
+    color: #f9fafb;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    font-size: 13px;
+    font-weight: 600;
+    animation: fadeIn 0.16s ease;
+  }
+  .toast button {
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: #93c5fd;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .desktop-nav { display: none; }
+    .mobile-nav { display: flex; }
+    body { padding-bottom: calc(82px + var(--safe-bottom)); }
+    .toast-wrap { bottom: calc(78px + var(--safe-bottom)); }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brand-sub { display: none; }
+    .card-list { grid-template-columns: 1fr; }
+    .hide-mobile { display: none; }
+    .select-wrap { flex: 1 1 140px; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .app-shell { padding: calc(10px + var(--safe-top)) 12px 20px; }
+    .topbar { margin: 0 0 14px; padding: 9px 11px; }
+    .view-hero h1 { font-size: 19px; }
+    .stat-value { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand" onclick="switchView('hub')" title="Go to Command Hub (1)">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <div class="brand-title">Automation Command Hub</div>
+        <div class="brand-sub">Google Sheets • Laptop & Mobile</div>
+      </div>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button class="nav-tab active" data-view="hub" onclick="switchView('hub')">🏠 Hub</button>
+      <button class="nav-tab" data-view="news" onclick="switchView('news')">
+        🎯 AI News <span class="tab-badge" id="badgeNews">0</span>
+      </button>
+      <button class="nav-tab" data-view="automation" onclick="switchView('automation')">
+        ⚡ Automation <span class="tab-badge" id="badgeAuto">0</span>
+      </button>
+      <button class="nav-tab" data-view="todo" onclick="switchView('todo')">
+        ✅ To Do <span class="tab-badge" id="badgeTodo">0</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn btn-icon" id="settingsBtn" onclick="openConnectModal()" title="Connection settings">⚙️</button>
+      <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()" title="Toggle Light/Dark theme">☀️</button>
+      <button class="btn" id="syncBtn" onclick="loadData(true)" title="Sync latest from Google Sheets (R)">
+        <span id="syncIcon">↻</span><span class="hide-mobile">Sync</span>
+      </button>
+      <button class="btn btn-todo hide-mobile" onclick="openTodoModal()">+ To Do</button>
+    </div>
+  </header>
+
+  <div class="sync-bar">
+    <div id="syncStatus"><span class="status-dot"></span>Ready</div>
+    <div class="hide-mobile" id="shortcutHint">Shortcuts: 1–4 switch tabs • / search • R sync</div>
+  </div>
+
+  <!-- HUB VIEW -->
+  <section id="view-hub" class="view active">
+    <div class="stats-grid" id="hubStats"></div>
+
+    <div class="section-head">
+      <div class="section-title">Your Command Modules</div>
+      <div class="section-actions">
+        <button class="btn btn-todo btn-sm" onclick="switchView('todo')">✅ Open To Do</button>
+        <button class="btn btn-sm" onclick="openTodoModal()">+ Add To Do</button>
+        <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>
+      </div>
+    </div>
+
+    <div id="hubGrid" class="hub-grid">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+  </section>
+
+  <!-- NEWS / AUTOMATION FEED VIEW -->
+  <section id="view-feed" class="view">
+    <div class="view-hero">
+      <div>
+        <h1 id="feedTitle">Daily AI News</h1>
+        <div class="sub" id="feedSub">Loading feed...</div>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-sm" onclick="switchView('hub')">← Hub</button>
+        <button class="btn btn-success btn-sm" id="markAllBtn" onclick="markAllShownRead()">✓ Mark Shown Read</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="feedSearch" class="search-input" type="search" placeholder="Search titles, briefs, or impact..." oninput="onFeedSearchInput()" />
+        <button class="search-clear" id="feedSearchClear" onclick="clearFeedSearch()" title="Clear search">×</button>
+      </div>
+      <div class="select-wrap">
+        <select id="feedDate" class="select-input" onchange="onFeedFilterChange()"></select>
+      </div>
+    </div>
+
+    <div class="chips" id="feedCategories"></div>
+
+    <div id="feedContent"></div>
+
+    <div class="load-more-wrap" id="feedMoreWrap" style="display:none">
+      <button class="btn" id="feedMoreBtn" onclick="loadMoreFeed()">Load more</button>
+    </div>
+
+    <button class="drawer-toggle" id="readDrawerBtn" onclick="toggleReadDrawer()" style="display:none">
+      <span id="readDrawerLabel">Already Read (0)</span>
+      <span id="readDrawerChev">▼</span>
+    </button>
+    <div class="drawer-body" id="readDrawerBody"></div>
+  </section>
+
+  <!-- TO DO LEARNING VIEW -->
+  <section id="view-todo" class="view">
+    <div class="view-hero">
+      <div>
+        <h1>✅ To Do — Must-Learn AI Skills</h1>
+        <div class="sub" id="todoSub">Public videos prioritized for fast upskilling</div>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-sm" onclick="switchView('hub')">← Hub</button>
+        <button class="btn btn-todo btn-sm" onclick="openTodoModal()">+ Add To Do</button>
+      </div>
+    </div>
+
+    <div class="progress-panel">
+      <div class="progress-row">
+        <div>
+          <strong id="todoProgressText">0 / 0 completed</strong>
+          <span class="meta-date" id="todoMetaStats" style="margin-left:8px"></span>
+        </div>
+        <span class="pill amber" id="todoPctPill">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="todoProgressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="todoSearch" class="search-input" type="search" placeholder="Search skills, videos, tools, or notes..." oninput="onTodoSearchInput()" />
+        <button class="search-clear" id="todoSearchClear" onclick="clearTodoSearch()" title="Clear search">×</button>
+      </div>
+      <div class="select-wrap">
+        <select id="todoSort" class="select-input" onchange="renderTodo()">
+          <option value="priority">Sort: Priority</option>
+          <option value="video">Sort: Videos First</option>
+          <option value="newest">Sort: Newest Added</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chips" id="todoQuickFilters"></div>
+    <div class="chips" id="todoCategories"></div>
+
+    <div id="todoPendingList" class="card-list"></div>
+
+    <button class="drawer-toggle" id="doneDrawerBtn" onclick="toggleDoneDrawer()" style="display:none">
+      <span id="doneDrawerLabel">Completed (0)</span>
+      <span id="doneDrawerChev">▼</span>
+    </button>
+    <div class="drawer-body" id="doneDrawerBody"></div>
+  </section>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button class="mnav-btn active" data-view="hub" onclick="switchView('hub')">
+    <span class="mico">🏠</span><span>Hub</span>
+  </button>
+  <button class="mnav-btn" data-view="news" onclick="switchView('news')">
+    <span class="mico">🎯</span><span>AI News</span>
+    <span class="mnav-badge" id="mbadgeNews">0</span>
+  </button>
+  <button class="mnav-btn" data-view="automation" onclick="switchView('automation')">
+    <span class="mico">⚡</span><span>Auto</span>
+    <span class="mnav-badge" id="mbadgeAuto">0</span>
+  </button>
+  <button class="mnav-btn" data-view="todo" onclick="switchView('todo')">
+    <span class="mico">✅</span><span>To Do</span>
+    <span class="mnav-badge" id="mbadgeTodo">0</span>
+  </button>
+</nav>
+
+<!-- Add Task Modal -->
+<div class="modal-backdrop" id="taskModal" onclick="if(event.target===this)closeModal('taskModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>+ Add New Task</h2>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('taskModal')">✕</button>
+    </div>
+    <form onsubmit="submitNewTask(event)">
+      <div class="field">
+        <label for="tTitle">Task Title</label>
+        <input id="tTitle" required placeholder="e.g., Weekly AI Papers" />
+      </div>
+      <div class="field">
+        <label for="tDesc">Description</label>
+        <input id="tDesc" placeholder="Short summary shown on the card" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tSchedule">Schedule</label>
+          <input id="tSchedule" value="On demand" placeholder="Daily • 09:00 AM" />
+        </div>
+        <div class="field">
+          <label for="tIcon">Icon (Emoji)</label>
+          <input id="tIcon" value="🚀" maxlength="4" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tView">Type</label>
+          <select id="tView">
+            <option value="external">External Link</option>
+            <option value="todo">Open To Do List</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tAccent">Accent Color</label>
+          <select id="tAccent">
+            <option value="#6366f1">Indigo</option>
+            <option value="#06b6d4">Cyan</option>
+            <option value="#f59e0b">Amber</option>
+            <option value="#10b981">Emerald</option>
+            <option value="#8b5cf6">Violet</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tUrl">External URL (if External Link)</label>
+        <input id="tUrl" type="url" placeholder="https://..." />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('taskModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="tSubmitBtn">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add To Do Modal -->
+<div class="modal-backdrop" id="todoModal" onclick="if(event.target===this)closeModal('todoModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>+ Add To Do Skill / Material</h2>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('todoModal')">✕</button>
+    </div>
+    <form onsubmit="submitNewTodo(event)">
+      <div class="field">
+        <label for="tdTitle">Skill / Title</label>
+        <input id="tdTitle" required placeholder="e.g., LLM Evals Workshop" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tdType">Material Type</label>
+          <select id="tdType">
+            <option value="Video">▶ Video (Priority)</option>
+            <option value="Course">🎓 Course</option>
+            <option value="Docs">📘 Docs / Guide</option>
+            <option value="Article">📝 Article</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tdPriority">Priority</label>
+          <select id="tdPriority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tdCategory">Category</label>
+          <input id="tdCategory" value="LLM Evaluation" placeholder="e.g., Agentic AI, RAG, Security" />
+        </div>
+        <div class="field">
+          <label for="tdSource">Creator / Source</label>
+          <input id="tdSource" placeholder="e.g., Anthropic / YouTube" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="tdUrl">Primary Link (Video preferred)</label>
+        <input id="tdUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <div class="field">
+        <label for="tdAltUrl">Backup / Reference Link (optional)</label>
+        <input id="tdAltUrl" type="url" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label for="tdNotes">Why learn this / Notes</label>
+        <textarea id="tdNotes" placeholder="Key concepts to focus on..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('todoModal')">Cancel</button>
+        <button type="submit" class="btn btn-todo" id="tdSubmitBtn">Save To Do</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Connect / Settings Modal -->
+<div class="modal-backdrop" id="connectModal" onclick="if(event.target===this && hasApiConfig())closeModal('connectModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🔗 Connect to Google Sheets</h2>
+      <button class="btn btn-icon btn-sm" id="connectCloseBtn" onclick="closeModal('connectModal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px">
+      Your URL and access token are saved <strong>only on this device</strong> (<code>localStorage</code>) — never stored in GitHub.
+    </p>
+    <form onsubmit="submitConnect(event)">
+      <div class="field">
+        <label for="cfgApiUrl">Apps Script Web App URL</label>
+        <input id="cfgApiUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="cfgToken">Private Access Token (API_TOKEN)</label>
+        <input id="cfgToken" type="password" required placeholder="Enter your Script Properties API_TOKEN" autocomplete="off" />
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="disconnectApi()" style="color:var(--danger)">Disconnect</button>
+        <div class="action-group">
+          <button type="button" class="btn btn-sm" onclick="closeModal('connectModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Connect & Sync</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const CACHE_KEY = 'ach_dashboard_cache_v2';
+const THEME_KEY = 'ach_theme_v2';
+const API_CFG_KEY = 'ach_api_config_v1';
+const FEED_PAGE_SIZE = 30;
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+function getApiConfig() {
+  try {
+    const raw = localStorage.getItem(API_CFG_KEY);
+    if (!raw) return null;
+    const cfg = JSON.parse(raw);
+    if (cfg && /^https:\/\//i.test(cfg.apiUrl || '') && cfg.token) return cfg;
+  } catch (e) {}
+  return null;
+}
+
+function hasApiConfig() {
+  return IS_GAS || Boolean(getApiConfig());
+}
+
+function openConnectModal() {
+  const cfg = getApiConfig() || {};
+  document.getElementById('cfgApiUrl').value = cfg.apiUrl || '';
+  document.getElementById('cfgToken').value = cfg.token || '';
+  document.getElementById('connectModal').classList.add('open');
+}
+
+function submitConnect(e) {
+  e.preventDefault();
+  const apiUrl = document.getElementById('cfgApiUrl').value.trim();
+  const token = document.getElementById('cfgToken').value.trim();
+  if (!/^https:\/\/script\.google\.com\//i.test(apiUrl)) {
+    toast('Enter a valid https://script.google.com/.../exec URL');
+    return;
+  }
+  localStorage.setItem(API_CFG_KEY, JSON.stringify({ apiUrl, token }));
+  closeModal('connectModal');
+  loadData(true);
+}
+
+function disconnectApi() {
+  localStorage.removeItem(API_CFG_KEY);
+  localStorage.removeItem(CACHE_KEY);
+  toast('Disconnected from this device');
+  openConnectModal();
+}
+
+const state = {
+  view: 'hub',
+  tasks: [],
+  newsByTask: {
+    'daily-ai-news': [],
+    'daily-ai-automation-news': []
+  },
+  todos: [],
+  lastSyncedAt: null,
+  syncing: false,
+  // Feed state
+  feedTaskId: 'daily-ai-news',
+  feedDate: 'ALL',
+  feedCat: 'ALL',
+  feedQuery: '',
+  feedLimit: FEED_PAGE_SIZE,
+  readDrawerOpen: false,
+  // Todo state
+  todoQuick: 'PENDING', // PENDING | ALL | VIDEO | HIGH
+  todoCat: 'ALL',
+  todoQuery: '',
+  doneDrawerOpen: false
+};
+
+let searchTimer = null;
+let todoSearchTimer = null;
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeUrl(url) {
+  const s = String(url || '').trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+function setStatus(text, mode) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const cls = mode === 'syncing' ? 'status-dot syncing' : mode === 'error' ? 'status-dot error' : 'status-dot';
+  el.innerHTML = `<span class="${cls}"></span>${esc(text)}`;
+}
+
+function toast(msg, actionLabel, actionFn, ms) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+  if (actionLabel && actionFn) {
+    const b = document.createElement('button');
+    b.textContent = actionLabel;
+    b.onclick = () => {
+      actionFn();
+      t.remove();
+    };
+    t.appendChild(b);
+  }
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), ms || 4200);
+}
+
+/* Theme */
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem(THEME_KEY, next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+/* Local Cache */
+function saveLocalCache() {
+  try {
+    const payload = {
+      tasks: state.tasks,
+      newsByTask: state.newsByTask,
+      todos: state.todos,
+      lastSyncedAt: state.lastSyncedAt
+    };
+    localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.tasks)) return false;
+    state.tasks = data.tasks;
+    state.newsByTask = data.newsByTask || state.newsByTask;
+    state.todos = Array.isArray(data.todos) ? data.todos : [];
+    state.lastSyncedAt = data.lastSyncedAt || null;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* Server RPC wrapper (Apps Script google.script.run OR standalone GitHub Pages fetch API) */
+function callServer(method, args, onOk, onErr) {
+  if (IS_GAS) {
+    let runner = google.script.run
+      .withSuccessHandler(res => onOk && onOk(res))
+      .withFailureHandler(err => onErr && onErr(err));
+    runner[method].apply(runner, args || []);
+    return;
+  }
+
+  const cfg = getApiConfig();
+  if (!cfg) {
+    openConnectModal();
+    onErr && onErr(new Error('Not connected'));
+    return;
+  }
+
+  const a = args || [];
+  let payload = { token: cfg.token };
+  if (method === 'getDashboardData') {
+    payload.action = 'dashboard';
+    payload.forceRefresh = Boolean(a[0]);
+  } else if (method === 'setNewsReadStatus') {
+    payload.action = 'setnewsread';
+    payload.taskId = a[0]; payload.newsId = a[1]; payload.isRead = a[2];
+  } else if (method === 'bulkSetNewsReadStatus') {
+    payload.action = 'bulksetnewsread';
+    payload.taskId = a[0]; payload.newsIds = a[1]; payload.isRead = a[2];
+  } else if (method === 'setTodoStatus') {
+    payload.action = 'settodostatus';
+    payload.todoId = a[0]; payload.isDone = a[1];
+  } else if (method === 'addTodo') {
+    payload.action = 'addtodo';
+    payload.todo = a[0];
+  } else if (method === 'deleteTodo') {
+    payload.action = 'deletetodo';
+    payload.todoId = a[0];
+  } else if (method === 'addTask') {
+    payload.action = 'addtask';
+    payload.task = a[0];
+  }
+
+  // Use text/plain to avoid CORS OPTIONS preflight against Google Apps Script
+  fetch(cfg.apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.ok === false) {
+        if (/unauthorized|api_token/i.test(String(data.error || ''))) {
+          toast(data.error || 'Access denied');
+          openConnectModal();
+        }
+        onErr && onErr(new Error(data.error || 'API error'));
+        return;
+      }
+      if (method === 'addTodo' && data && data.todo) onOk && onOk(data.todo);
+      else if (method === 'addTask' && data && data.task) onOk && onOk(data.task);
+      else onOk && onOk(data);
+    })
+    .catch(err => onErr && onErr(err));
+}
+
+function loadData(force) {
+  if (state.syncing) return;
+  state.syncing = true;
+  document.getElementById('syncIcon').classList.add('spin');
+  document.getElementById('syncBtn').disabled = true;
+  setStatus(force ? 'Syncing with Google Sheets...' : 'Refreshing...', 'syncing');
+
+  callServer('getDashboardData', [Boolean(force)], data => {
+    state.syncing = false;
+    document.getElementById('syncIcon').classList.remove('spin');
+    document.getElementById('syncBtn').disabled = false;
+
+    state.tasks = data.tasks || [];
+    state.newsByTask = data.newsByTask || { 'daily-ai-news': [], 'daily-ai-automation-news': [] };
+    state.todos = Array.isArray(data.todos) ? data.todos : [];
+    state.lastSyncedAt = data.syncedAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    saveLocalCache();
+    setStatus(`Synced at ${state.lastSyncedAt}`);
+    renderAll();
+  }, err => {
+    state.syncing = false;
+    document.getElementById('syncIcon').classList.remove('spin');
+    document.getElementById('syncBtn').disabled = false;
+    setStatus('Sync failed — showing cached data', 'error');
+    toast('Could not sync with Sheets. Tap Sync to retry.');
+    console.error(err);
+  });
+}
+
+/* View Routing */
+function switchView(view) {
+  state.view = view;
+  if (view === 'news') {
+    state.feedTaskId = 'daily-ai-news';
+    state.feedCat = 'ALL';
+    state.feedLimit = FEED_PAGE_SIZE;
+  } else if (view === 'automation') {
+    state.feedTaskId = 'daily-ai-automation-news';
+    state.feedCat = 'ALL';
+    state.feedLimit = FEED_PAGE_SIZE;
+  }
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  if (view === 'hub') {
+    document.getElementById('view-hub').classList.add('active');
+  } else if (view === 'todo') {
+    document.getElementById('view-todo').classList.add('active');
+  } else {
+    const fv = document.getElementById('view-feed');
+    fv.setAttribute('data-view-active', view);
+    fv.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-tab, .mnav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-view') === view);
+  });
+
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderAll() {
+  updateBadges();
+  if (state.view === 'hub') renderHub();
+  else if (state.view === 'todo') renderTodo();
+  else renderFeed();
+}
+
+function getNewsItems(taskId) {
+  return state.newsByTask[taskId] || [];
+}
+
+function updateBadges() {
+  const nUnread = getNewsItems('daily-ai-news').filter(i => !i.isRead).length;
+  const aUnread = getNewsItems('daily-ai-automation-news').filter(i => !i.isRead).length;
+  const tPending = state.todos.filter(i => !i.isDone).length;
+
+  ['badgeNews', 'mbadgeNews'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = nUnread; el.style.display = nUnread ? '' : 'none'; }
+  });
+  ['badgeAuto', 'mbadgeAuto'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = aUnread; el.style.display = aUnread ? '' : 'none'; }
+  });
+  ['badgeTodo', 'mbadgeTodo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = tPending; el.style.display = tPending ? '' : 'none'; }
+  });
+}
+
+/* Hub Rendering */
+function renderHub() {
+  const aiItems = getNewsItems('daily-ai-news');
+  const autoItems = getNewsItems('daily-ai-automation-news');
+  const nUnread = aiItems.filter(i => !i.isRead).length;
+  const aUnread = autoItems.filter(i => !i.isRead).length;
+  const totalUnread = nUnread + aUnread;
+  const tDone = state.todos.filter(i => i.isDone).length;
+  const tPending = state.todos.length - tDone;
+  const allDates = [...aiItems, ...autoItems].map(i => i.date).filter(Boolean).sort().reverse();
+  const latestRun = allDates[0] || '—';
+
+  document.getElementById('hubStats').innerHTML = `
+    <div class="stat-card" onclick="switchView('news')">
+      <div class="stat-label">AI News Unread</div>
+      <div class="stat-value" style="color:#818cf8">${nUnread}</div>
+      <div class="stat-foot">${aiItems.length} total stories</div>
+    </div>
+    <div class="stat-card" onclick="switchView('automation')">
+      <div class="stat-label">Automation Unread</div>
+      <div class="stat-value" style="color:#22d3ee">${aUnread}</div>
+      <div class="stat-foot">${autoItems.length} total items</div>
+    </div>
+    <div class="stat-card" onclick="switchView('todo')">
+      <div class="stat-label">To Do Skills</div>
+      <div class="stat-value" style="color:#fbbf24">${tPending}</div>
+      <div class="stat-foot">${tDone} / ${state.todos.length} completed</div>
+    </div>
+    <div class="stat-card" onclick="loadData(true)">
+      <div class="stat-label">Latest Run</div>
+      <div class="stat-value" style="font-size:20px;line-height:1.5">${esc(latestRun)}</div>
+      <div class="stat-foot">${totalUnread} total unread</div>
+    </div>
+  `;
+
+  const grid = document.getElementById('hubGrid');
+  const cards = state.tasks.map(t => {
+    let badge = '';
+    let clickAction = '';
+    if (t.id === 'daily-ai-news') {
+      badge = `<span class="pill">${nUnread} unread</span>`;
+      clickAction = `switchView('news')`;
+    } else if (t.id === 'daily-ai-automation-news') {
+      badge = `<span class="pill cyan">${aUnread} unread</span>`;
+      clickAction = `switchView('automation')`;
+    } else if (t.view === 'todo' || t.id === 'learning-todo') {
+      badge = `<span class="pill amber">${tPending} to learn</span>`;
+      clickAction = `switchView('todo')`;
+    } else {
+      badge = `<span class="pill muted">${esc(t.status || 'Active')}</span>`;
+      const href = safeUrl(t.url);
+      clickAction = href ? `window.open(this.dataset.url,'_blank','noopener')` : `toast('No URL configured for this task')`;
+    }
+
+    return `
+      <div class="task-card" style="--card-accent:${esc(t.accent || '#6366f1')}" data-url="${esc(safeUrl(t.url))}" onclick="${clickAction}">
+        <div class="task-top">
+          <div class="task-emoji">${esc(t.icon || '⚡')}</div>
+          ${badge}
+        </div>
+        <div>
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-desc">${esc(t.description)}</div>
+        </div>
+        <div class="task-foot">
+          <span>${esc(t.schedule || 'On demand')}</span>
+          <span class="task-open">Open →</span>
+        </div>
+      </div>
+    `;
+  });
+
+  // Always guarantee the To Do card appears if user's existing Tasks sheet didn't have it yet
+  const hasTodoCard = state.tasks.some(t => t.view === 'todo' || t.id === 'learning-todo');
+  if (!hasTodoCard) {
+    cards.push(`
+      <div class="task-card" style="--card-accent:#f59e0b" onclick="switchView('todo')">
+        <div class="task-top">
+          <div class="task-emoji">✅</div>
+          <span class="pill amber">${tPending} pending</span>
+        </div>
+        <div>
+          <div class="task-title">To Do Learning List</div>
+          <div class="task-desc">Must-learn AI & testing skills with public videos</div>
+        </div>
+        <div class="task-foot">
+          <span>${tDone} / ${state.todos.length} completed</span>
+          <span class="task-open">Open →</span>
+        </div>
+      </div>
+    `);
+  }
+
+  cards.push(`
+    <div class="task-card add-card" onclick="openTaskModal()">
+      <div style="font-size:28px;color:var(--muted)">＋</div>
+      <div class="task-title" style="font-size:15px">Add New Task</div>
+      <div class="task-desc">Saves directly to your Tasks sheet</div>
+    </div>
+  `);
+
+  grid.innerHTML = cards.join('');
+}
+
+/* Feed Rendering */
+function onFeedSearchInput() {
+  const val = document.getElementById('feedSearch').value;
+  document.getElementById('feedSearchClear').classList.toggle('show', val.length > 0);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.feedQuery = val.trim().toLowerCase();
+    state.feedLimit = FEED_PAGE_SIZE;
+    renderFeed();
+  }, 160);
+}
+function clearFeedSearch() {
+  document.getElementById('feedSearch').value = '';
+  document.getElementById('feedSearchClear').classList.remove('show');
+  state.feedQuery = '';
+  state.feedLimit = FEED_PAGE_SIZE;
+  renderFeed();
+}
+function onFeedFilterChange() {
+  state.feedDate = document.getElementById('feedDate').value;
+  state.feedLimit = FEED_PAGE_SIZE;
+  renderFeed();
+}
+function loadMoreFeed() {
+  state.feedLimit += FEED_PAGE_SIZE;
+  renderFeed();
+}
+function toggleReadDrawer() {
+  state.readDrawerOpen = !state.readDrawerOpen;
+  document.getElementById('readDrawerBody').classList.toggle('open', state.readDrawerOpen);
+  document.getElementById('readDrawerChev').textContent = state.readDrawerOpen ? '▲' : '▼';
+}
+
+function getFilteredFeedItems(isReadFilter) {
+  const items = getNewsItems(state.feedTaskId);
+  return items.filter(it => {
+    if (Boolean(it.isRead) !== Boolean(isReadFilter)) return false;
+    if (state.feedDate !== 'ALL' && it.date !== state.feedDate) return false;
+    if (state.feedCat !== 'ALL' && it.category !== state.feedCat) return false;
+    if (state.feedQuery) {
+      const hay = `${it.title} ${it.brief} ${it.whyItMatters} ${it.category}`.toLowerCase();
+      if (!hay.includes(state.feedQuery)) return false;
+    }
+    return true;
+  });
+}
+
+function renderFeed() {
+  const items = getNewsItems(state.feedTaskId);
+  const unreadAll = items.filter(i => !i.isRead);
+  const readAll = items.filter(i => i.isRead);
+  const isAuto = state.feedTaskId === 'daily-ai-automation-news';
+
+  document.getElementById('feedTitle').textContent = isAuto ? '⚡ Daily Automation News' : '🎯 Daily AI News';
+  document.getElementById('feedSub').textContent = `${unreadAll.length} unread • ${readAll.length} already read`;
+
+  // Date selector
+  const dates = Array.from(new Set(items.map(i => i.date).filter(Boolean))).sort().reverse();
+  const dateSel = document.getElementById('feedDate');
+  const prevDate = state.feedDate;
+  dateSel.innerHTML = `<option value="ALL">All Runs (${dates.length} days)</option>` +
+    dates.map(d => `<option value="${esc(d)}">Run: ${esc(d)}</option>`).join('');
+  if (prevDate !== 'ALL' && !dates.includes(prevDate)) state.feedDate = 'ALL';
+  dateSel.value = state.feedDate;
+
+  // Category chips (based on unread + selected date)
+  const dateUnread = state.feedDate === 'ALL' ? unreadAll : unreadAll.filter(i => i.date === state.feedDate);
+  const catCounts = {};
+  dateUnread.forEach(i => { catCounts[i.category] = (catCounts[i.category] || 0) + 1; });
+  const cats = Object.keys(catCounts).sort();
+
+  const chipsEl = document.getElementById('feedCategories');
+  chipsEl.innerHTML =
+    `<button class="chip ${state.feedCat === 'ALL' ? 'active' : ''}" data-cat="ALL" onclick="setFeedCat(this.dataset.cat)">All <span class="chip-count">${dateUnread.length}</span></button>` +
+    cats.map(c => `<button class="chip ${state.feedCat === c ? 'active' : ''}" data-cat="${esc(c)}" onclick="setFeedCat(this.dataset.cat)">${esc(c)} <span class="chip-count">${catCounts[c]}</span></button>`).join('');
+
+  // Unread items filtered
+  const unreadFiltered = getFilteredFeedItems(false);
+  const markBtn = document.getElementById('markAllBtn');
+  markBtn.disabled = unreadFiltered.length === 0;
+  markBtn.textContent = unreadFiltered.length ? `✓ Mark Shown Read (${unreadFiltered.length})` : '✓ All Clear';
+
+  const visible = unreadFiltered.slice(0, state.feedLimit);
+  const moreWrap = document.getElementById('feedMoreWrap');
+  if (unreadFiltered.length > visible.length) {
+    moreWrap.style.display = 'flex';
+    document.getElementById('feedMoreBtn').textContent = `Load more (${unreadFiltered.length - visible.length} remaining)`;
+  } else {
+    moreWrap.style.display = 'none';
+  }
+
+  const content = document.getElementById('feedContent');
+  if (!unreadFiltered.length) {
+    content.innerHTML = `
+      <div class="empty">
+        <div class="emoji">🎉</div>
+        <h3>All caught up!</h3>
+        <p>${state.feedQuery || state.feedCat !== 'ALL' || state.feedDate !== 'ALL' ? 'No unread items match your current filters.' : 'No unread stories right now. Check the Already Read drawer below or tap Sync.'}</p>
+      </div>`;
+  } else {
+    content.innerHTML = groupAndRenderNews(visible, false);
+  }
+
+  // Already Read drawer
+  const readFiltered = getFilteredFeedItems(true);
+  const drawerBtn = document.getElementById('readDrawerBtn');
+  const drawerBody = document.getElementById('readDrawerBody');
+  if (readFiltered.length) {
+    drawerBtn.style.display = 'flex';
+    document.getElementById('readDrawerLabel').textContent = `Already Read (${readFiltered.length})`;
+    document.getElementById('readDrawerChev').textContent = state.readDrawerOpen ? '▲' : '▼';
+    drawerBody.classList.toggle('open', state.readDrawerOpen);
+    drawerBody.innerHTML = groupAndRenderNews(readFiltered.slice(0, 60), true);
+  } else {
+    drawerBtn.style.display = 'none';
+    drawerBody.classList.remove('open');
+  }
+}
+
+function setFeedCat(cat) {
+  state.feedCat = cat;
+  state.feedLimit = FEED_PAGE_SIZE;
+  renderFeed();
+}
+
+function groupAndRenderNews(items, isRead) {
+  const groups = {};
+  items.forEach(it => {
+    const key = it.date || 'Undated';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(it);
+  });
+  return Object.keys(groups).sort().reverse().map(date => `
+    <div class="date-header"><span>${esc(date)}</span><span>${groups[date].length} item${groups[date].length === 1 ? '' : 's'}</span></div>
+    <div class="card-list">${groups[date].map(it => renderNewsCard(it, isRead)).join('')}</div>
+  `).join('');
+}
+
+function renderNewsCard(it, isRead) {
+  const links = (Array.isArray(it.links) ? it.links : []).map(l => {
+    const href = safeUrl(l.url);
+    if (!href) return '';
+    return `<a class="link-pill" href="${esc(href)}" target="_blank" rel="noopener">🔗 ${esc(l.label || 'Source')}</a>`;
+  }).join('');
+
+  const safeId = esc(it.id);
+  return `
+    <article class="news-card ${isRead ? 'is-read' : ''}" data-id="${safeId}">
+      <div class="card-meta">
+        <div class="meta-left">
+          <span class="pill ${state.feedTaskId === 'daily-ai-automation-news' ? 'cyan' : 'indigo'}">${esc(it.category || 'General')}</span>
+        </div>
+        <span class="meta-date">${esc(it.date || '')}</span>
+      </div>
+      <div class="item-title">${esc(it.title)}</div>
+      ${it.brief ? `<div class="item-brief">${esc(it.brief)}</div>` : ''}
+      ${it.whyItMatters ? `<div class="item-why"><strong>Why it matters:</strong> ${esc(it.whyItMatters)}</div>` : ''}
+      ${links ? `<div class="link-row">${links}</div>` : ''}
+      <div class="card-actions">
+        <div class="action-group">
+          <button class="btn btn-sm" data-id="${safeId}" onclick="saveNewsToTodo(this.dataset.id)" title="Add to To Do learning list">+ To Do</button>
+          <button class="btn btn-sm" data-id="${safeId}" onclick="shareNews(this.dataset.id)" title="Copy or share link">↗</button>
+        </div>
+        <button class="btn btn-sm ${isRead ? '' : 'btn-success'}" data-id="${safeId}" onclick="toggleNewsRead(this.dataset.id, ${!isRead})">
+          ${isRead ? '↩ Unread' : '✓ Mark Read'}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function toggleNewsRead(newsId, isRead) {
+  const taskId = state.feedTaskId;
+  const item = getNewsItems(taskId).find(i => i.id === newsId);
+  if (!item) return;
+
+  const prev = item.isRead;
+  item.isRead = isRead;
+  saveLocalCache();
+  updateBadges();
+  renderFeed();
+
+  callServer('setNewsReadStatus', [taskId, newsId, isRead], () => {
+    toast(isRead ? 'Marked as read' : 'Moved back to unread', 'Undo', () => toggleNewsRead(newsId, prev));
+  }, () => {
+    item.isRead = prev;
+    saveLocalCache();
+    updateBadges();
+    renderFeed();
+    toast('Failed to update Google Sheet — reverted');
+  });
+}
+
+function markAllShownRead() {
+  const taskId = state.feedTaskId;
+  const items = getFilteredFeedItems(false);
+  if (!items.length) return;
+  if (items.length > 10 && !confirm(`Mark all ${items.length} visible items as read?`)) return;
+
+  const ids = items.map(i => i.id);
+  items.forEach(i => { i.isRead = true; });
+  saveLocalCache();
+  updateBadges();
+  renderFeed();
+
+  callServer('bulkSetNewsReadStatus', [taskId, ids, true], () => {
+    toast(`Marked ${ids.length} items read`, 'Undo', () => {
+      items.forEach(i => { i.isRead = false; });
+      saveLocalCache();
+      updateBadges();
+      renderFeed();
+      callServer('bulkSetNewsReadStatus', [taskId, ids, false]);
+    });
+  }, () => {
+    items.forEach(i => { i.isRead = false; });
+    saveLocalCache();
+    updateBadges();
+    renderFeed();
+    toast('Bulk update failed — reverted');
+  });
+}
+
+function shareNews(newsId) {
+  const item = getNewsItems(state.feedTaskId).find(i => i.id === newsId);
+  if (!item) return;
+  const firstUrl = (Array.isArray(item.links) && item.links[0] && safeUrl(item.links[0].url)) || '';
+  const text = firstUrl ? `${item.title}\n${firstUrl}` : item.title;
+  if (navigator.share) {
+    navigator.share({ title: item.title, text: item.brief, url: firstUrl || undefined }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('Copied link to clipboard')).catch(() => toast('Copy failed'));
+  } else {
+    toast('Share unavailable in this browser');
+  }
+}
+
+function saveNewsToTodo(newsId) {
+  const item = getNewsItems(state.feedTaskId).find(i => i.id === newsId);
+  if (!item) return;
+  const firstLink = (Array.isArray(item.links) && item.links[0]) || {};
+  const url = safeUrl(firstLink.url);
+  if (!url) {
+    toast('No valid link found on this item');
+    return;
+  }
+  const isVideo = /youtube\.com|youtu\.be|vimeo\.com/i.test(url);
+  const payload = {
+    title: item.title,
+    category: item.category || 'AI Skills',
+    materialType: isVideo ? 'Video' : 'Article',
+    url: url,
+    altUrl: '',
+    source: firstLink.label || 'Saved from Feed',
+    priority: 'Medium',
+    notes: item.whyItMatters || item.brief || ''
+  };
+  callServer('addTodo', [payload], saved => {
+    state.todos.unshift(saved);
+    saveLocalCache();
+    updateBadges();
+    toast('Added to your To Do list!', 'Open', () => switchView('todo'));
+  }, () => toast('Failed to save to To Do sheet'));
+}
+
+/* To Do Rendering */
+function onTodoSearchInput() {
+  const val = document.getElementById('todoSearch').value;
+  document.getElementById('todoSearchClear').classList.toggle('show', val.length > 0);
+  clearTimeout(todoSearchTimer);
+  todoSearchTimer = setTimeout(() => {
+    state.todoQuery = val.trim().toLowerCase();
+    renderTodo();
+  }, 150);
+}
+function clearTodoSearch() {
+  document.getElementById('todoSearch').value = '';
+  document.getElementById('todoSearchClear').classList.remove('show');
+  state.todoQuery = '';
+  renderTodo();
+}
+function toggleDoneDrawer() {
+  state.doneDrawerOpen = !state.doneDrawerOpen;
+  document.getElementById('doneDrawerBody').classList.toggle('open', state.doneDrawerOpen);
+  document.getElementById('doneDrawerChev').textContent = state.doneDrawerOpen ? '▲' : '▼';
+}
+function setTodoQuick(mode) { state.todoQuick = mode; renderTodo(); }
+function setTodoCat(cat) { state.todoCat = cat; renderTodo(); }
+
+function priorityRank(p) {
+  const s = String(p || '').toLowerCase();
+  if (s === 'high') return 0;
+  if (s === 'medium') return 1;
+  return 2;
+}
+
+function renderTodo() {
+  const all = state.todos;
+  const doneAll = all.filter(i => i.isDone);
+  const pendingAll = all.filter(i => !i.isDone);
+  const videosPending = pendingAll.filter(i => String(i.materialType).toLowerCase() === 'video').length;
+  const highPending = pendingAll.filter(i => String(i.priority).toLowerCase() === 'high').length;
+  const pct = all.length ? Math.round((doneAll.length / all.length) * 100) : 0;
+
+  document.getElementById('todoProgressText').textContent = `${doneAll.length} / ${all.length} completed`;
+  document.getElementById('todoMetaStats').textContent = `• ${videosPending} videos pending • ${highPending} high priority`;
+  document.getElementById('todoPctPill').textContent = `${pct}%`;
+  document.getElementById('todoProgressFill').style.width = `${pct}%`;
+
+  // Quick filter chips
+  const quickModes = [
+    { key: 'PENDING', label: 'Pending', count: pendingAll.length },
+    { key: 'VIDEO', label: '▶ Videos Only', count: pendingAll.filter(i => String(i.materialType).toLowerCase() === 'video').length },
+    { key: 'HIGH', label: '🔥 High Priority', count: highPending },
+    { key: 'ALL', label: 'All Items', count: all.length }
+  ];
+  document.getElementById('todoQuickFilters').innerHTML = quickModes.map(m =>
+    `<button class="chip ${state.todoQuick === m.key ? 'todo-active' : ''}" onclick="setTodoQuick('${m.key}')">${m.label} <span class="chip-count">${m.count}</span></button>`
+  ).join('');
+
+  // Category chips
+  const catCounts = {};
+  pendingAll.forEach(i => { catCounts[i.category || 'General'] = (catCounts[i.category || 'General'] || 0) + 1; });
+  const cats = Object.keys(catCounts).sort();
+  document.getElementById('todoCategories').innerHTML =
+    `<button class="chip ${state.todoCat === 'ALL' ? 'active' : ''}" data-cat="ALL" onclick="setTodoCat(this.dataset.cat)">All Topics <span class="chip-count">${pendingAll.length}</span></button>` +
+    cats.map(c => `<button class="chip ${state.todoCat === c ? 'active' : ''}" data-cat="${esc(c)}" onclick="setTodoCat(this.dataset.cat)">${esc(c)} <span class="chip-count">${catCounts[c]}</span></button>`).join('');
+
+  // Filter pending / main list
+  const sortMode = document.getElementById('todoSort').value;
+  let mainList = all.filter(it => {
+    if (state.todoQuick === 'PENDING' && it.isDone) return false;
+    if (state.todoQuick === 'VIDEO' && (it.isDone || String(it.materialType).toLowerCase() !== 'video')) return false;
+    if (state.todoQuick === 'HIGH' && (it.isDone || String(it.priority).toLowerCase() !== 'high')) return false;
+    if (state.todoCat !== 'ALL' && (it.category || 'General') !== state.todoCat) return false;
+    if (state.todoQuery) {
+      const hay = `${it.title} ${it.category} ${it.source} ${it.notes} ${it.materialType}`.toLowerCase();
+      if (!hay.includes(state.todoQuery)) return false;
+    }
+    return true;
+  });
+
+  mainList.sort((a, b) => {
+    if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+    if (sortMode === 'video') {
+      const av = String(a.materialType).toLowerCase() === 'video' ? 0 : 1;
+      const bv = String(b.materialType).toLowerCase() === 'video' ? 0 : 1;
+      if (av !== bv) return av - bv;
+    }
+    if (sortMode === 'newest') {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    }
+    return priorityRank(a.priority) - priorityRank(b.priority);
+  });
+
+  const pendingEl = document.getElementById('todoPendingList');
+  if (!mainList.length) {
+    pendingEl.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="emoji">🏆</div>
+        <h3>Nothing pending here!</h3>
+        <p>Tap <strong>+ Add To Do</strong> to add another skill or video, or check your completed list below.</p>
+      </div>`;
+  } else {
+    pendingEl.innerHTML = mainList.map(renderTodoCard).join('');
+  }
+
+  // Done drawer
+  const drawerBtn = document.getElementById('doneDrawerBtn');
+  const drawerBody = document.getElementById('doneDrawerBody');
+  if (doneAll.length && state.todoQuick !== 'ALL') {
+    drawerBtn.style.display = 'flex';
+    document.getElementById('doneDrawerLabel').textContent = `Completed (${doneAll.length})`;
+    document.getElementById('doneDrawerChev').textContent = state.doneDrawerOpen ? '▲' : '▼';
+    drawerBody.classList.toggle('open', state.doneDrawerOpen);
+    drawerBody.innerHTML = `<div class="card-list">${doneAll.map(renderTodoCard).join('')}</div>`;
+  } else {
+    drawerBtn.style.display = 'none';
+    drawerBody.classList.remove('open');
+  }
+}
+
+function renderTodoCard(it) {
+  const isVideo = String(it.materialType).toLowerCase() === 'video';
+  const url = safeUrl(it.url);
+  const altUrl = safeUrl(it.altUrl);
+  const prio = String(it.priority || 'Medium');
+  const prioCls = prio.toLowerCase() === 'high' ? 'high' : prio.toLowerCase() === 'low' ? 'muted' : 'amber';
+  const safeId = esc(it.id);
+
+  return `
+    <article class="todo-card ${it.isDone ? 'is-done' : ''}" data-id="${safeId}">
+      <div class="card-meta">
+        <div class="meta-left">
+          <span class="pill ${isVideo ? 'video' : 'indigo'}">${isVideo ? '▶ Video' : esc(it.materialType || 'Material')}</span>
+          <span class="pill ${prioCls}">${esc(prio)}</span>
+          <span class="pill muted">${esc(it.category || 'General')}</span>
+        </div>
+        ${it.isDone && it.completedAt ? `<span class="meta-date">Done ${esc(it.completedAt)}</span>` : ''}
+      </div>
+      <div class="item-title">${esc(it.title)}</div>
+      ${it.source ? `<div class="meta-date">Source: ${esc(it.source)}</div>` : ''}
+      ${it.notes ? `<div class="item-brief">${esc(it.notes)}</div>` : ''}
+      <div class="link-row">
+        ${url ? `<a class="watch-btn" href="${esc(url)}" target="_blank" rel="noopener">${isVideo ? '▶ Watch Video' : '🔗 Open Material'}</a>` : ''}
+        ${altUrl ? `<a class="watch-btn alt" href="${esc(altUrl)}" target="_blank" rel="noopener">📘 Docs / Alt</a>` : ''}
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-sm" data-id="${safeId}" onclick="removeTodo(this.dataset.id)" title="Delete item" style="color:var(--muted)">🗑 Remove</button>
+        <button class="btn btn-sm ${it.isDone ? '' : 'btn-success'}" data-id="${safeId}" onclick="toggleTodoDone(this.dataset.id, ${!it.isDone})">
+          ${it.isDone ? '↩ Mark Pending' : '✓ Mark Done'}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function toggleTodoDone(todoId, isDone) {
+  const item = state.todos.find(i => i.id === todoId);
+  if (!item) return;
+
+  const prevDone = item.isDone;
+  const prevAt = item.completedAt;
+  item.isDone = isDone;
+  item.completedAt = isDone ? new Date().toISOString().slice(0, 10) : '';
+  saveLocalCache();
+  updateBadges();
+  renderTodo();
+
+  callServer('setTodoStatus', [todoId, isDone], res => {
+    if (res && res.completedAt !== undefined) item.completedAt = res.completedAt;
+    saveLocalCache();
+    toast(isDone ? 'Skill marked done!' : 'Moved back to pending', 'Undo', () => toggleTodoDone(todoId, prevDone));
+  }, () => {
+    item.isDone = prevDone;
+    item.completedAt = prevAt;
+    saveLocalCache();
+    updateBadges();
+    renderTodo();
+    toast('Failed to update To Do sheet — reverted');
+  });
+}
+
+function removeTodo(todoId) {
+  if (!confirm('Remove this item from your To Do list?')) return;
+  const idx = state.todos.findIndex(i => i.id === todoId);
+  if (idx < 0) return;
+  const removed = state.todos.splice(idx, 1)[0];
+  saveLocalCache();
+  updateBadges();
+  renderTodo();
+
+  callServer('deleteTodo', [todoId], () => {
+    toast('Removed from To Do list');
+  }, () => {
+    state.todos.splice(idx, 0, removed);
+    saveLocalCache();
+    updateBadges();
+    renderTodo();
+    toast('Failed to remove — restored');
+  });
+}
+
+/* Modals */
+function openTaskModal() { document.getElementById('taskModal').classList.add('open'); }
+function openTodoModal() { document.getElementById('todoModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function submitNewTask(e) {
+  e.preventDefault();
+  const btn = document.getElementById('tSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  const payload = {
+    title: document.getElementById('tTitle').value.trim(),
+    description: document.getElementById('tDesc').value.trim(),
+    schedule: document.getElementById('tSchedule').value.trim() || 'On demand',
+    icon: document.getElementById('tIcon').value.trim() || '🚀',
+    accent: document.getElementById('tAccent').value,
+    view: document.getElementById('tView').value,
+    url: document.getElementById('tUrl').value.trim()
+  };
+
+  callServer('addTask', [payload], saved => {
+    btn.disabled = false;
+    btn.textContent = 'Save Task';
+    state.tasks.push(saved);
+    saveLocalCache();
+    closeModal('taskModal');
+    e.target.reset();
+    document.getElementById('tIcon').value = '🚀';
+    document.getElementById('tSchedule').value = 'On demand';
+    renderHub();
+    toast('Task saved to Google Sheet');
+  }, () => {
+    btn.disabled = false;
+    btn.textContent = 'Save Task';
+    toast('Failed to save task');
+  });
+}
+
+function submitNewTodo(e) {
+  e.preventDefault();
+  const btn = document.getElementById('tdSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  const payload = {
+    title: document.getElementById('tdTitle').value.trim(),
+    materialType: document.getElementById('tdType').value,
+    priority: document.getElementById('tdPriority').value,
+    category: document.getElementById('tdCategory').value.trim() || 'General',
+    source: document.getElementById('tdSource').value.trim(),
+    url: document.getElementById('tdUrl').value.trim(),
+    altUrl: document.getElementById('tdAltUrl').value.trim(),
+    notes: document.getElementById('tdNotes').value.trim()
+  };
+
+  callServer('addTodo', [payload], saved => {
+    btn.disabled = false;
+    btn.textContent = 'Save To Do';
+    state.todos.unshift(saved);
+    saveLocalCache();
+    updateBadges();
+    closeModal('todoModal');
+    e.target.reset();
+    document.getElementById('tdCategory').value = 'LLM Evaluation';
+    if (state.view !== 'todo') switchView('todo');
+    else renderTodo();
+    toast('To Do added to Google Sheet');
+  }, () => {
+    btn.disabled = false;
+    btn.textContent = 'Save To Do';
+    toast('Failed to add To Do');
+  });
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape') {
+    closeModal('taskModal');
+    closeModal('todoModal');
+    return;
+  }
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '1') switchView('hub');
+  else if (e.key === '2') switchView('news');
+  else if (e.key === '3') switchView('automation');
+  else if (e.key === '4') switchView('todo');
+  else if (e.key.toLowerCase() === 'r') loadData(true);
+  else if (e.key === '/') {
+    e.preventDefault();
+    const inp = state.view === 'todo' ? document.getElementById('todoSearch') : state.view === 'hub' ? null : document.getElementById('feedSearch');
+    if (inp) inp.focus();
+  }
+});
+
+/* Local preview mock data (used ONLY outside Google Apps Script) */
+function getMockData() {
+  return {
+    syncedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    tasks: [
+      { id: 'daily-ai-news', title: 'Daily AI News', description: 'Top 10 AI News', schedule: 'Daily • 09:00 AM', icon: '🎯', accent: '#6366f1', view: 'news', url: '', status: 'Active' },
+      { id: 'daily-ai-automation-news', title: 'Daily Automation News', description: 'Top 10 Automation AI News', schedule: 'Daily • 09:00 AM', icon: '⚡', accent: '#06b6d4', view: 'news', url: '', status: 'Active' },
+      { id: 'learning-todo', title: 'To Do Learning List', description: 'Must-learn AI & testing skills with public videos', schedule: 'Self-paced', icon: '✅', accent: '#f59e0b', view: 'todo', url: '', status: 'Active' }
+    ],
+    newsByTask: {
+      'daily-ai-news': [
+        {
+          id: 'news-2026-12-30-1', date: '2026-12-30', category: 'Models & Agents',
+          title: 'Preview Story: Efficient Agent Workflows with MCP',
+          brief: 'Sample local preview entry verifying card rendering, search, filters, and save-to-todo actions.',
+          whyItMatters: 'Demonstrates mobile & desktop layout before pushing to Google Apps Script.',
+          links: [{ label: 'Anthropic Engineering', url: 'https://www.anthropic.com/engineering' }],
+          isRead: false
+        }
+      ],
+      'daily-ai-automation-news': [
+        {
+          id: 'auto-2026-12-30-1', date: '2026-12-30', category: 'LLM Evaluation',
+          title: 'Sample: Layered Open-Weight vs Proprietary Model Eval Harness',
+          brief: 'Combines deterministic checks, calibrated LLM judges, and CI gates for regression safety.',
+          whyItMatters: 'Staff/Principal QA architects own release confidence across non-deterministic AI systems.',
+          links: [{ label: 'Promptfoo Docs', url: 'https://www.promptfoo.dev/docs/intro/' }],
+          isRead: false
+        }
+      ]
+    },
+    todos: [
+      {
+        id: 'todo-seed-1', category: 'LLM Fundamentals', title: 'Deep Dive into LLMs like ChatGPT',
+        materialType: 'Video', url: 'https://www.youtube.com/watch?v=7xTGNNLPyMI', altUrl: '',
+        source: 'Andrej Karpathy (YouTube)', priority: 'High',
+        notes: 'Full-stack mental model: tokenization, pretraining, post-training, RLHF, reasoning models, hallucinations.',
+        isDone: false, createdAt: '2026-12-30', completedAt: ''
+      },
+      {
+        id: 'todo-seed-2', category: 'Agentic AI', title: 'How We Build Effective Agents',
+        materialType: 'Video', url: 'https://www.youtube.com/watch?v=D7_ipDqhtwk',
+        altUrl: 'https://www.anthropic.com/engineering/building-effective-agents',
+        source: 'Anthropic (YouTube)', priority: 'High',
+        notes: 'Workflows vs autonomous agents, routing, orchestrator-workers, evaluator-optimizer loops.',
+        isDone: false, createdAt: '2026-12-30', completedAt: ''
+      },
+      {
+        id: 'todo-seed-3', category: 'MCP & Tooling', title: 'Building Agents with Model Context Protocol',
+        materialType: 'Video', url: 'https://www.youtube.com/watch?v=kQmXtrmQ5Zg', altUrl: '',
+        source: 'Anthropic Workshop (YouTube)', priority: 'High',
+        notes: 'Hands-on MCP architecture for connecting agents cleanly to tools and data sources.',
+        isDone: true, createdAt: '2026-12-30', completedAt: '2026-12-30'
+      }
+    ]
+  };
+}
+
+/* Boot */
+initTheme();
+if (IS_GAS) {
+  const sb = document.getElementById('settingsBtn');
+  if (sb) sb.style.display = 'none';
+} else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+if (loadLocalCache()) {
+  setStatus(`Cached (${state.lastSyncedAt || 'local'}) — refreshing...`, 'syncing');
+  renderAll();
+}
+if (hasApiConfig()) {
+  loadData(false);
+} else {
+  setStatus('Connect to your Google Sheet to sync', 'syncing');
+  renderAll();
+  openConnectModal();
+}
+</script>
+</body>
+</html>
