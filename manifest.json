@@ -1,6 +1,6 @@
 {
-  "name": "Automation Command Hub",
-  "short_name": "Command Hub",
+  "name": "Daily AI News",
+  "short_name": "Daily AI News",
   "description": "Mobile-first AI news, automation skills, and learning To Do tracker synced with Google Sheets.",
   "start_url": "./",
   "display": "standalone",
